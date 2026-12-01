@@ -380,6 +380,7 @@ test.describe('account-merge flow', () => {
       'Diese Wallet-Adressen werden Ihrem bestehenden Konto hinzugefügt:',
     );
     await expect(page.locator('#preview-addresses li')).toHaveText(['0xaa***0001', '0xbb***0002']);
+    await expect(page.locator('#preview-outro')).toContainText('Danach gehören die Adressen');
     await expect(page.locator('#preview-reason')).toBeHidden();
   });
 
@@ -601,7 +602,7 @@ test.describe('account-merge flow', () => {
     const kind = action === 'add' ? 'confirm' : 'reject';
     const success = kind === 'confirm' ? { status: 201, body: {} } : { status: 201, body: '' };
     for (const [label, answer, key] of [
-      ['other 400', { status: 400, body: { message: 'Merge failed' } }, 'action.failed'],
+      ['other 400', { status: 400, body: { message: 'Merge failed' } }, `action.failed.${action}`],
       ['503', { status: 503, body: {} }, 'action.unavailable'],
       ['network error', 'abort', 'action.unavailable'],
     ]) {
@@ -616,6 +617,12 @@ test.describe('account-merge flow', () => {
         await page.locator(`#${action}`).click();
         const expected = await page.evaluate((k) => window.RealUnitMerge.I18N.de[k], key);
         await expect(page.locator('#preview-error')).toHaveText(expected);
+        if (label === 'other 400') {
+          // The message names the button that was clicked.
+          await expect(page.locator('#preview-error')).toContainText(
+            action === 'add' ? 'nicht hinzugefügt' : 'nicht abgelehnt',
+          );
+        }
         await expect(page.locator('#state-preview')).toBeVisible();
         await expect(page.locator('#add')).toBeEnabled();
         await expect(page.locator('#reject')).toBeEnabled();

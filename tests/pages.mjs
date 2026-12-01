@@ -36,9 +36,10 @@ export const PROJECTS = ['desktop-chromium', 'tablet-chromium', 'mobile-safari']
 //              override before the page scripts run, so platform.js sets
 //              html[data-platform] deterministically regardless of the device
 //   waitFor  — optional state to wait for before the shot. Confirm uses
-//              'confirmed' | 'already-completed' | 'invalid' | 'no-registration' |
-//              'unavailable'; merge also uses 'preview' | 'waiting' | 'rejected' |
-//              'used' | 'expired' | 'changed'. Pay locations use 'places' | 'empty' | 'error'.
+//              'confirmed' | 'invalid' | 'no-registration' | 'unavailable'; merge
+//              uses 'preview' | 'confirmed' | 'waiting' | 'already-completed' |
+//              'rejected' | 'used' | 'expired' | 'changed' | 'invalid' |
+//              'unavailable'. Pay locations use 'places' | 'empty' | 'error'.
 //              The ?mock hook renders it before the shot.
 //   noJs     — optional; render this view with scripting disabled. The landings
 //              resolve their code in JS, so without it they would sit in the

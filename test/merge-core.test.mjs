@@ -269,16 +269,26 @@ describe('previewCopy', () => {
     const copy = previewCopy(I18N.de, OPEN);
     expect(copy.intro).toBe('Diese Wallet-Adresse wird dem Konto mast***@example.com hinzugefügt:');
     expect(copy.addresses).toEqual(['0x12***1234']);
-    expect(copy.outro).toBe(I18N.de['preview.outro']);
+    expect(copy.outro).toBe(
+      'Danach gehören die Adresse und das Konto zu einem gemeinsamen Konto. Wenn Sie diese Anfrage nicht kennen, lehnen Sie sie ab.',
+    );
     expect(copy.reason).toBe(I18N.de['preview.reason.Mail']);
   });
 
-  test('several addresses use the plural line', () => {
+  test('several addresses use the plural intro and outro', () => {
     const copy = previewCopy(I18N.en, { ...OPEN, addresses: ['a', 'b'] });
     expect(copy.intro).toBe(
       'These wallet addresses will be added to the account mast***@example.com:',
     );
+    expect(copy.outro).toBe(
+      'Afterwards the addresses and the account belong to one account. If you don’t recognise this request, reject it.',
+    );
     expect(copy.addresses).toEqual(['a', 'b']);
+  });
+
+  test('$ sequences in the mail are inserted literally', () => {
+    const copy = previewCopy(I18N.en, { ...OPEN, accountMail: "a$&b$'c$$d" });
+    expect(copy.intro).toBe("This wallet address will be added to the account a$&b$'c$$d:");
   });
 
   test('without a mail (missing or empty) the line names "your existing account"', () => {

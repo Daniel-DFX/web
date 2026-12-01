@@ -46,16 +46,20 @@
       'preview.intro.many.mail': 'Diese Wallet-Adressen werden dem Konto {mail} hinzugefügt:',
       'preview.intro.one': 'Diese Wallet-Adresse wird Ihrem bestehenden Konto hinzugefügt:',
       'preview.intro.many': 'Diese Wallet-Adressen werden Ihrem bestehenden Konto hinzugefügt:',
-      'preview.outro':
+      'preview.outro.one':
         'Danach gehören die Adresse und das Konto zu einem gemeinsamen Konto. Wenn Sie diese Anfrage nicht kennen, lehnen Sie sie ab.',
+      'preview.outro.many':
+        'Danach gehören die Adressen und das Konto zu einem gemeinsamen Konto. Wenn Sie diese Anfrage nicht kennen, lehnen Sie sie ab.',
       'preview.reason.Mail': 'Grund: Die angegebene E-Mail-Adresse gehört bereits zu diesem Konto.',
       'preview.reason.Iban': 'Grund: Die angegebene IBAN gehört bereits zu diesem Konto.',
       'preview.reason.IdentDocument':
         'Grund: Das Ausweisdokument ist bereits bei diesem Konto hinterlegt.',
       'preview.add': 'Adresse hinzufügen',
       'preview.reject': 'Adresse ablehnen',
-      'action.failed':
+      'action.failed.add':
         'Die Adresse konnte nicht hinzugefügt werden. Bitte versuchen Sie es erneut oder wenden Sie sich an den Support.',
+      'action.failed.reject':
+        'Die Anfrage konnte nicht abgelehnt werden. Bitte versuchen Sie es erneut oder wenden Sie sich an den Support.',
       'action.unavailable':
         'Der Dienst ist gerade nicht erreichbar. Bitte versuchen Sie es in ein paar Minuten erneut.',
       'confirmed.title': 'Adresse hinzugefügt',
@@ -101,8 +105,10 @@
       'preview.intro.many.mail': 'These wallet addresses will be added to the account {mail}:',
       'preview.intro.one': 'This wallet address will be added to your existing account:',
       'preview.intro.many': 'These wallet addresses will be added to your existing account:',
-      'preview.outro':
+      'preview.outro.one':
         'Afterwards the address and the account belong to one account. If you don’t recognise this request, reject it.',
+      'preview.outro.many':
+        'Afterwards the addresses and the account belong to one account. If you don’t recognise this request, reject it.',
       'preview.reason.Mail':
         'Reason: the email address you entered already belongs to this account.',
       'preview.reason.Iban': 'Reason: the IBAN you entered already belongs to this account.',
@@ -110,7 +116,9 @@
         'Reason: the identity document is already on file for this account.',
       'preview.add': 'Add address',
       'preview.reject': 'Reject address',
-      'action.failed': 'The address could not be added. Please try again or contact support.',
+      'action.failed.add': 'The address could not be added. Please try again or contact support.',
+      'action.failed.reject':
+        'The request could not be rejected. Please try again or contact support.',
       'action.unavailable':
         'The service is unavailable right now. Please try again in a few minutes.',
       'confirmed.title': 'Address added',
@@ -314,17 +322,20 @@
   }
 
   // The preview text for an open request, as plain strings for textContent.
+  // The mail goes in through a function so `$` sequences in it stay literal.
   function previewCopy(t, body) {
     var count = body.addresses.length === 1 ? 'one' : 'many';
     var hasMail = typeof body.accountMail === 'string' && body.accountMail.length > 0;
     var intro = hasMail
-      ? t['preview.intro.' + count + '.mail'].replace('{mail}', body.accountMail)
+      ? t['preview.intro.' + count + '.mail'].replace('{mail}', function () {
+          return body.accountMail;
+        })
       : t['preview.intro.' + count];
     var reason = REASONS.indexOf(body.reason) !== -1 ? t['preview.reason.' + body.reason] : '';
     return {
       intro: intro,
       addresses: body.addresses.slice(),
-      outro: t['preview.outro'],
+      outro: t['preview.outro.' + count],
       reason: reason,
     };
   }

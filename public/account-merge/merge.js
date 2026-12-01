@@ -101,9 +101,11 @@
 
   // An action error that leaves the request usable keeps the preview and its
   // buttons and says what went wrong; every other answer replaces the page.
-  function renderActionResult(state) {
+  // `action` ('add' | 'reject') picks the failure sentence for the clicked button.
+  function renderActionResult(state, action) {
     if (state === 'failed' || state === 'retry') {
-      errorEl.textContent = t[state === 'failed' ? 'action.failed' : 'action.unavailable'];
+      errorEl.textContent =
+        t[state === 'failed' ? 'action.failed.' + action : 'action.unavailable'];
       errorEl.hidden = false;
       setBusy(false);
       return;
@@ -172,7 +174,7 @@
   // One POST per click; both buttons stay disabled until the answer is in.
   // realunit.app has no sign-in of its own, so the call carries no bearer
   // token and the page keeps nothing from the answer.
-  function act(url, mapToState) {
+  function act(url, mapToState, action) {
     if (busy) return;
     setBusy(true);
     errorEl.hidden = true;
@@ -182,18 +184,18 @@
       body: JSON.stringify({ code: otp }),
     })
       .then(function (r) {
-        renderActionResult(mapToState(r.status, r.body));
+        renderActionResult(mapToState(r.status, r.body), action);
       })
       .catch(function () {
-        renderActionResult('retry');
+        renderActionResult('retry', action);
       });
   }
 
   addBtn.addEventListener('click', function () {
-    act(core.buildConfirmUrl(base), core.mapConfirmToState);
+    act(core.buildConfirmUrl(base), core.mapConfirmToState, 'add');
   });
   rejectBtn.addEventListener('click', function () {
-    act(core.buildRejectUrl(base), core.mapRejectToState);
+    act(core.buildRejectUrl(base), core.mapRejectToState, 'reject');
   });
 
   // Sample open request for the local ?mock=preview view.
