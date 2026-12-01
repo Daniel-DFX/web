@@ -294,6 +294,8 @@ async function mockMergeApi(page, { preview, confirm, reject, hold = false } = {
     let answer = { preview, confirm, reject }[kind];
     if (typeof answer === 'function') answer = answer(counts[kind]);
     if (hold && (kind === 'confirm' || kind === 'reject')) await held;
+    // 'stall' never answers, so only the page's own timeout can end the call.
+    if (answer === 'stall') return;
     if (!answer || answer === 'abort') {
       await route.abort();
       return;
@@ -535,34 +537,6 @@ test.describe('account-merge flow', () => {
     expect(kinds(api.calls)).toEqual(['preview', 'reject']);
   });
 
-  test('a preview with waitingForOtherAccount: true shows the saved-confirmation state', async ({
-    page,
-  }) => {
-    const api = await mockMergeApi(page, {
-      preview: { status: 200, body: { ...OPEN_PREVIEW, waitingForOtherAccount: true } },
-    });
-    await page.goto('/account-merge/?otp=abc&lang=de');
-    await expect(page.locator('#state-waiting')).toBeVisible();
-    await expect(page.locator('#state-waiting')).toContainText('Ihre Bestätigung ist gespeichert');
-    await expect(page.locator('#add')).toBeHidden();
-    await expect(page.locator('#reject')).toBeHidden();
-    expect(kinds(api.calls)).toEqual(['preview']);
-  });
-
-  test('a confirm answering waitingForOtherAccount: true shows the saved-confirmation state', async ({
-    page,
-  }) => {
-    await mockMergeApi(page, {
-      preview: { status: 200, body: OPEN_PREVIEW },
-      confirm: { status: 201, body: { waitingForOtherAccount: true } },
-    });
-    await page.goto('/account-merge/?otp=abc');
-    await page.locator('#add').click();
-    await expect(page.locator('#state-waiting')).toBeVisible();
-    await expect(page.locator('#add')).toBeHidden();
-    await expect(page.locator('#preview-error')).toBeHidden();
-  });
-
   for (const [status, state] of [
     ['Completed', 'already-completed'],
     ['Rejected', 'rejected'],
@@ -596,6 +570,43 @@ test.describe('account-merge flow', () => {
       await expect(page.locator('#state-unavailable')).toBeVisible();
     });
   }
+
+  test('a preview that never answers ends in the unavailable state after 15 s', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    const api = await mockMergeApi(page, { preview: 'stall' });
+    await page.goto('/account-merge/?otp=abc');
+    await expect.poll(() => api.calls.length).toBe(1);
+    await page.clock.runFor(14000);
+    await expect(page.locator('#state-loading')).toBeVisible();
+    await page.clock.runFor(1500);
+    await expect(page.locator('#state-unavailable')).toBeVisible();
+    expect(kinds(api.calls)).toEqual(['preview']);
+  });
+
+  test('a confirm that never answers keeps the preview, shows a message and frees the buttons after 15 s', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    const api = await mockMergeApi(page, {
+      preview: { status: 200, body: OPEN_PREVIEW },
+      confirm: 'stall',
+    });
+    await page.goto('/account-merge/?otp=abc&lang=de');
+    await page.locator('#add').click();
+    await expect.poll(() => api.calls.length).toBe(2);
+    await page.clock.runFor(14000);
+    await expect(page.locator('#add')).toBeDisabled();
+    await expect(page.locator('#reject')).toBeDisabled();
+    await page.clock.runFor(1500);
+    const expected = await page.evaluate(() => window.RealUnitMerge.I18N.de['action.unavailable']);
+    await expect(page.locator('#preview-error')).toHaveText(expected);
+    await expect(page.locator('#state-preview')).toBeVisible();
+    await expect(page.locator('#add')).toBeEnabled();
+    await expect(page.locator('#reject')).toBeEnabled();
+    expect(kinds(api.calls)).toEqual(['preview', 'confirm']);
+  });
 
   test('the retry button loads the preview again and still merges nothing', async ({ page }) => {
     const api = await mockMergeApi(page, {
@@ -698,7 +709,6 @@ test.describe('account-merge flow', () => {
   for (const state of [
     'preview',
     'confirmed',
-    'waiting',
     'already-completed',
     'rejected',
     'used',

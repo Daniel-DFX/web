@@ -166,27 +166,10 @@ describe('mapPreviewToState', () => {
     expect(mapPreviewToState(200, OPEN)).toBe('preview');
   });
 
-  test('an open request with waitingForOtherAccount: false is still a preview', () => {
-    expect(mapPreviewToState(200, { ...OPEN, waitingForOtherAccount: false })).toBe('preview');
-  });
-
-  test('waitingForOtherAccount: true maps to waiting', () => {
-    expect(mapPreviewToState(200, { ...OPEN, waitingForOtherAccount: true })).toBe('waiting');
-    expect(mapPreviewToState(200, { status: 'Open', waitingForOtherAccount: true })).toBe(
-      'waiting',
-    );
-  });
-
   test('the final statuses map to their end states', () => {
     expect(mapPreviewToState(200, { status: 'Completed' })).toBe('already-completed');
     expect(mapPreviewToState(200, { status: 'Rejected' })).toBe('rejected');
     expect(mapPreviewToState(200, { status: 'Expired' })).toBe('expired');
-  });
-
-  test('waitingForOtherAccount on a final status does not hide the final status', () => {
-    expect(mapPreviewToState(200, { status: 'Completed', waitingForOtherAccount: true })).toBe(
-      'already-completed',
-    );
   });
 
   test('404 (unknown code) maps to invalid', () => {
@@ -217,10 +200,6 @@ describe('mapConfirmToState', () => {
   test('2xx without a kycHash still means merged', () => {
     expect(mapConfirmToState(201, {})).toBe('confirmed');
     expect(mapConfirmToState(200, null)).toBe('confirmed');
-  });
-
-  test('201 waitingForOtherAccount: true maps to waiting', () => {
-    expect(mapConfirmToState(201, { waitingForOtherAccount: true })).toBe('waiting');
   });
 
   test('404 maps to invalid and 409 to used', () => {
@@ -376,7 +355,6 @@ describe('i18n copy', () => {
       'loading',
       'preview',
       'confirmed',
-      'waiting',
       'already-completed',
       'rejected',
       'used',

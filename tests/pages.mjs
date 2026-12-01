@@ -37,7 +37,7 @@ export const PROJECTS = ['desktop-chromium', 'tablet-chromium', 'mobile-safari']
 //              html[data-platform] deterministically regardless of the device
 //   waitFor  — optional state to wait for before the shot. Confirm uses
 //              'confirmed' | 'invalid' | 'no-registration' | 'unavailable'; merge
-//              uses 'preview' | 'confirmed' | 'waiting' | 'already-completed' |
+//              uses 'preview' | 'confirmed' | 'already-completed' |
 //              'rejected' | 'used' | 'expired' | 'changed' | 'invalid' |
 //              'unavailable'. Pay locations use 'places' | 'empty' | 'error'.
 //              The ?mock hook renders it before the shot.
@@ -137,19 +137,6 @@ export const VIEWS = [
     slug: 'merge-preview-en',
     path: '/account-merge/?mock=preview&lang=en',
     waitFor: 'preview',
-    projects: ['desktop-chromium'],
-  },
-  // Account-merge — confirmation saved, the other account still has to confirm.
-  {
-    slug: 'merge-waiting',
-    path: '/account-merge/?mock=waiting&lang=de',
-    waitFor: 'waiting',
-    projects: ['desktop-chromium', 'mobile-safari'],
-  },
-  {
-    slug: 'merge-waiting-en',
-    path: '/account-merge/?mock=waiting&lang=en',
-    waitFor: 'waiting',
     projects: ['desktop-chromium'],
   },
   // Account-merge — request rejected, nothing merged.

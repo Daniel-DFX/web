@@ -50,7 +50,6 @@
     'loading',
     'preview',
     'confirmed',
-    'waiting',
     'already-completed',
     'rejected',
     'used',
@@ -221,7 +220,7 @@
 
   function start() {
     // Mock hook for LOCAL preview only (?mock=<state>, e.g. preview|confirmed|
-    // waiting|rejected|expired|invalid|unavailable|loading). Never honored on
+    // rejected|expired|invalid|unavailable|loading). Never honored on
     // the real realunit.app / dev.realunit.app hosts, so a shared prod link
     // cannot render a spoofed screen. The mock makes no network call.
     var mock = params.get('mock');

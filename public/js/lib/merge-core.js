@@ -74,9 +74,6 @@
         'Die Wallet-Adressen sind Ihrem Konto hinzugefügt. Kehren Sie auf Ihrem Smartphone zur RealUnit-App zurück.',
       'confirmed.mobile.many': 'Die Wallet-Adressen sind Ihrem Konto hinzugefügt.',
       'confirmed.cta': 'Zurück zur App',
-      'waiting.title': 'Bestätigung gespeichert',
-      'waiting.body':
-        'Ihre Bestätigung ist gespeichert. Das andere Konto muss die Anfrage noch bestätigen; erst danach werden die Konten zusammengeführt.',
       'already-completed.title': 'Anfrage bereits bestätigt',
       'already-completed.desktop':
         'Diese Anfrage ist bereits bestätigt, die Konten sind zusammengeführt. Kehren Sie auf Ihrem Smartphone zur RealUnit-App zurück.',
@@ -141,9 +138,6 @@
         'The wallet addresses have been added to your account. Return to the RealUnit app on your phone.',
       'confirmed.mobile.many': 'The wallet addresses have been added to your account.',
       'confirmed.cta': 'Back to the app',
-      'waiting.title': 'Confirmation saved',
-      'waiting.body':
-        'Your confirmation is saved. The other account still has to confirm the request; only then are the accounts merged.',
       'already-completed.title': 'Request already confirmed',
       'already-completed.desktop':
         'This request has already been confirmed and the accounts are merged. Return to the RealUnit app on your phone.',
@@ -244,10 +238,6 @@
     return statusCode >= 200 && statusCode < 300;
   }
 
-  function isWaiting(body) {
-    return Boolean(body) && body.waitingForOtherAccount === true;
-  }
-
   // An open request is only shown when it names at least one address and every
   // address is a string; anything else is not a preview the page can explain.
   function isOpenPreview(body) {
@@ -265,17 +255,14 @@
     return body.accountMail === undefined || typeof body.accountMail === 'string';
   }
 
-  // Map the preview answer to a page state. An open request that already has
-  // this code's yes is 'waiting'; a final status ends the page without buttons.
+  // Map the preview answer to a page state. An open request is the preview; a
+  // final status ends the page without buttons.
   function mapPreviewToState(statusCode, body) {
     if (statusCode === 404) {
       return 'invalid';
     }
     if (!isSuccess(statusCode) || !body) {
       return 'unavailable';
-    }
-    if (body.status === 'Open' && isWaiting(body)) {
-      return 'waiting';
     }
     if (isOpenPreview(body)) {
       return 'preview';
@@ -320,11 +307,11 @@
     return 'retry';
   }
 
-  // Map the confirm answer. A 2xx is merged unless it says the other account
-  // still has to confirm; kycHash and accessToken are optional and not needed.
+  // Map the confirm answer. A 2xx means merged; the page needs neither the
+  // kycHash nor an accessToken from it.
   function mapConfirmToState(statusCode, body) {
     if (isSuccess(statusCode)) {
-      return isWaiting(body) ? 'waiting' : 'confirmed';
+      return 'confirmed';
     }
     return mapActionError(statusCode, body);
   }
