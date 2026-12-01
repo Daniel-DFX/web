@@ -42,6 +42,7 @@
       'loading.title': 'Anfrage wird geladen…',
       'loading.body': 'Einen Moment, wir laden die Anfrage.',
       'preview.title': 'Adresse hinzufügen?',
+      'preview.title.many': 'Adressen hinzufügen?',
       'preview.intro.one.mail': 'Diese Wallet-Adresse wird dem Konto {mail} hinzugefügt:',
       'preview.intro.many.mail': 'Diese Wallet-Adressen werden dem Konto {mail} hinzugefügt:',
       'preview.intro.one': 'Diese Wallet-Adresse wird Ihrem bestehenden Konto hinzugefügt:',
@@ -58,6 +59,8 @@
       'preview.reject': 'Adresse ablehnen',
       'action.failed.add':
         'Die Adresse konnte nicht hinzugefügt werden. Bitte versuchen Sie es erneut oder wenden Sie sich an den Support.',
+      'action.failed.add.many':
+        'Die Adressen konnten nicht hinzugefügt werden. Bitte versuchen Sie es erneut oder wenden Sie sich an den Support.',
       'action.failed.reject':
         'Die Anfrage konnte nicht abgelehnt werden. Bitte versuchen Sie es erneut oder wenden Sie sich an den Support.',
       'action.unavailable':
@@ -66,14 +69,19 @@
       'confirmed.desktop':
         'Die Wallet-Adresse ist Ihrem Konto hinzugefügt. Kehren Sie auf Ihrem Smartphone zur RealUnit-App zurück.',
       'confirmed.mobile': 'Die Wallet-Adresse ist Ihrem Konto hinzugefügt.',
+      'confirmed.title.many': 'Adressen hinzugefügt',
+      'confirmed.desktop.many':
+        'Die Wallet-Adressen sind Ihrem Konto hinzugefügt. Kehren Sie auf Ihrem Smartphone zur RealUnit-App zurück.',
+      'confirmed.mobile.many': 'Die Wallet-Adressen sind Ihrem Konto hinzugefügt.',
       'confirmed.cta': 'Zurück zur App',
       'waiting.title': 'Bestätigung gespeichert',
       'waiting.body':
         'Ihre Bestätigung ist gespeichert. Das andere Konto muss die Anfrage noch bestätigen; erst danach werden die Konten zusammengeführt.',
-      'already-completed.title': 'Adresse bereits hinzugefügt',
+      'already-completed.title': 'Anfrage bereits bestätigt',
       'already-completed.desktop':
-        'Diese Wallet-Adresse ist bereits auf Ihrem Konto. Kehren Sie auf Ihrem Smartphone zur RealUnit-App zurück.',
-      'already-completed.mobile': 'Diese Wallet-Adresse ist bereits auf Ihrem Konto.',
+        'Diese Anfrage ist bereits bestätigt, die Konten sind zusammengeführt. Kehren Sie auf Ihrem Smartphone zur RealUnit-App zurück.',
+      'already-completed.mobile':
+        'Diese Anfrage ist bereits bestätigt, die Konten sind zusammengeführt.',
       'already-completed.cta': 'Zurück zur App',
       'rejected.title': 'Anfrage abgelehnt',
       'rejected.body':
@@ -101,6 +109,7 @@
       'loading.title': 'Loading the request…',
       'loading.body': 'One moment — we’re loading the request.',
       'preview.title': 'Add address?',
+      'preview.title.many': 'Add addresses?',
       'preview.intro.one.mail': 'This wallet address will be added to the account {mail}:',
       'preview.intro.many.mail': 'These wallet addresses will be added to the account {mail}:',
       'preview.intro.one': 'This wallet address will be added to your existing account:',
@@ -117,6 +126,8 @@
       'preview.add': 'Add address',
       'preview.reject': 'Reject address',
       'action.failed.add': 'The address could not be added. Please try again or contact support.',
+      'action.failed.add.many':
+        'The addresses could not be added. Please try again or contact support.',
       'action.failed.reject':
         'The request could not be rejected. Please try again or contact support.',
       'action.unavailable':
@@ -125,14 +136,19 @@
       'confirmed.desktop':
         'The wallet address has been added to your account. Return to the RealUnit app on your phone.',
       'confirmed.mobile': 'The wallet address has been added to your account.',
+      'confirmed.title.many': 'Addresses added',
+      'confirmed.desktop.many':
+        'The wallet addresses have been added to your account. Return to the RealUnit app on your phone.',
+      'confirmed.mobile.many': 'The wallet addresses have been added to your account.',
       'confirmed.cta': 'Back to the app',
       'waiting.title': 'Confirmation saved',
       'waiting.body':
         'Your confirmation is saved. The other account still has to confirm the request; only then are the accounts merged.',
-      'already-completed.title': 'Address already added',
+      'already-completed.title': 'Request already confirmed',
       'already-completed.desktop':
-        'This wallet address is already on your account. Return to the RealUnit app on your phone.',
-      'already-completed.mobile': 'This wallet address is already on your account.',
+        'This request has already been confirmed and the accounts are merged. Return to the RealUnit app on your phone.',
+      'already-completed.mobile':
+        'This request has already been confirmed and the accounts are merged.',
       'already-completed.cta': 'Back to the app',
       'rejected.title': 'Request rejected',
       'rejected.body':
@@ -321,6 +337,14 @@
     return mapActionError(statusCode, body);
   }
 
+  // The copy key for `count` addresses: the '.many' variant when there are
+  // several and one exists, else the key itself. Copy that follows the
+  // preview (title, add failure, confirmed state) uses it; a count of 0 or 1
+  // (no preview seen, e.g. the local mock) keeps the singular text.
+  function countKey(t, key, count) {
+    return count > 1 && t[key + '.many'] ? key + '.many' : key;
+  }
+
   // The preview text for an open request, as plain strings for textContent.
   // The mail goes in through a function so `$` sequences in it stay literal.
   function previewCopy(t, body) {
@@ -356,5 +380,6 @@
     mapConfirmToState: mapConfirmToState,
     mapRejectToState: mapRejectToState,
     previewCopy: previewCopy,
+    countKey: countKey,
   };
 })(window);

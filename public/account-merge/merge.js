@@ -70,6 +70,9 @@
   var rejectBtn = document.getElementById('reject');
   var errorEl = document.getElementById('preview-error');
   var busy = false;
+  // Number of addresses in the shown preview; picks singular or plural copy
+  // for the title, the add failure and the confirmed state.
+  var addressCount = 0;
 
   function setBusy(value) {
     busy = value;
@@ -81,6 +84,12 @@
   // as markup.
   function renderPreview(body) {
     var copy = core.previewCopy(t, body);
+    addressCount = copy.addresses.length;
+    document
+      .querySelectorAll('#state-preview [data-i18n], #state-confirmed [data-i18n]')
+      .forEach(function (el) {
+        el.textContent = t[core.countKey(t, el.getAttribute('data-i18n'), addressCount)];
+      });
     document.getElementById('preview-intro').textContent = copy.intro;
     var list = document.getElementById('preview-addresses');
     list.textContent = '';
@@ -105,7 +114,11 @@
   function renderActionResult(state, action) {
     if (state === 'failed' || state === 'retry') {
       errorEl.textContent =
-        t[state === 'failed' ? 'action.failed.' + action : 'action.unavailable'];
+        t[
+          state === 'failed'
+            ? core.countKey(t, 'action.failed.' + action, addressCount)
+            : 'action.unavailable'
+        ];
       errorEl.hidden = false;
       setBusy(false);
       return;

@@ -382,6 +382,52 @@ test.describe('account-merge flow', () => {
     await expect(page.locator('#preview-addresses li')).toHaveText(['0xaa***0001', '0xbb***0002']);
     await expect(page.locator('#preview-outro')).toContainText('Danach gehören die Adressen');
     await expect(page.locator('#preview-reason')).toBeHidden();
+    await expect(page.locator('#state-preview h1')).toHaveText('Adressen hinzufügen?');
+  });
+
+  test('several addresses: a failed add and the confirmed state use the plural copy', async ({
+    page,
+  }) => {
+    const twoAddresses = { ...OPEN_PREVIEW, addresses: ['0xaa***0001', '0xbb***0002'] };
+    await mockMergeApi(page, {
+      preview: { status: 200, body: twoAddresses },
+      confirm: (n) =>
+        n === 1 ? { status: 400, body: { message: 'Merge failed' } } : { status: 201, body: {} },
+    });
+    await page.goto('/account-merge/?otp=abc&lang=de');
+    await page.locator('#add').click();
+    await expect(page.locator('#preview-error')).toContainText(
+      'Die Adressen konnten nicht hinzugefügt werden.',
+    );
+    await page.locator('#add').click();
+    await expect(page.locator('#state-confirmed h1')).toHaveText('Adressen hinzugefügt');
+    await expect(page.locator('#state-confirmed .only-desktop')).toHaveText(
+      'Die Wallet-Adressen sind Ihrem Konto hinzugefügt. Kehren Sie auf Ihrem Smartphone zur RealUnit-App zurück.',
+    );
+  });
+
+  test('one address keeps the singular title and confirmed copy', async ({ page }) => {
+    await mockMergeApi(page, {
+      preview: { status: 200, body: OPEN_PREVIEW },
+      confirm: { status: 201, body: {} },
+    });
+    await page.goto('/account-merge/?otp=abc&lang=de');
+    await expect(page.locator('#state-preview h1')).toHaveText('Adresse hinzufügen?');
+    await expect(page.locator('#preview-outro')).toContainText('Danach gehören die Adresse und');
+    await page.locator('#add').click();
+    await expect(page.locator('#state-confirmed h1')).toHaveText('Adresse hinzugefügt');
+  });
+
+  test('the page loads a versioned glue and core', async ({ page }) => {
+    const scripts = [];
+    page.on('request', (request) => {
+      if (/merge(-core)?\.js/.test(request.url())) scripts.push(new URL(request.url()).search);
+    });
+    await page.goto('/account-merge/?mock=invalid');
+    await expect(page.locator('#state-invalid')).toBeVisible();
+    expect(scripts).toHaveLength(2);
+    expect(scripts[0]).toMatch(/^\?v=/);
+    expect(scripts[1]).toBe(scripts[0]);
   });
 
   test('preview values are shown as text, never as markup', async ({ page }) => {

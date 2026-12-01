@@ -22,6 +22,7 @@ const {
   mapConfirmToState,
   mapRejectToState,
   previewCopy,
+  countKey,
 } = core;
 
 const OPEN = {
@@ -317,7 +318,36 @@ describe('previewCopy', () => {
   });
 });
 
+describe('countKey', () => {
+  test('several addresses pick the plural variant where one exists', () => {
+    expect(countKey(I18N.de, 'confirmed.title', 2)).toBe('confirmed.title.many');
+    expect(I18N.de[countKey(I18N.de, 'confirmed.title', 3)]).toBe('Adressen hinzugefügt');
+    expect(I18N.en[countKey(I18N.en, 'action.failed.add', 2)]).toBe(
+      'The addresses could not be added. Please try again or contact support.',
+    );
+  });
+
+  test('one address, or no preview seen (0), keeps the singular key', () => {
+    expect(countKey(I18N.de, 'confirmed.title', 1)).toBe('confirmed.title');
+    expect(countKey(I18N.de, 'confirmed.title', 0)).toBe('confirmed.title');
+  });
+
+  test('a key without a plural variant stays as it is', () => {
+    expect(countKey(I18N.de, 'confirmed.cta', 2)).toBe('confirmed.cta');
+    expect(countKey(I18N.de, 'action.failed.reject', 2)).toBe('action.failed.reject');
+  });
+});
+
 describe('i18n copy', () => {
+  test('glue and core are loaded with the same version', () => {
+    const html = readFileSync('public/account-merge/index.html', 'utf8');
+    const core = html.match(/src="\/js\/lib\/merge-core\.js\?v=([^"]+)"/);
+    const glue = html.match(/src="\/account-merge\/merge\.js\?v=([^"]+)"/);
+    expect(core).not.toBeNull();
+    expect(glue).not.toBeNull();
+    expect(glue[1]).toBe(core[1]);
+  });
+
   test('de and en carry the exact same keys', () => {
     expect(Object.keys(I18N.en).sort()).toEqual(Object.keys(I18N.de).sort());
   });

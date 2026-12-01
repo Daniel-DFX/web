@@ -109,7 +109,7 @@
         <h1 data-i18n="preview.title">Adresse hinzufügen?</h1>
         <p id="preview-intro"></p>
         <ul id="preview-addresses" class="addresses"></ul>
-        <p id="preview-outro" data-i18n="preview.outro.one">Danach gehören die Adresse und das Konto zu einem gemeinsamen Konto. Wenn Sie diese Anfrage nicht kennen, lehnen Sie sie ab.</p>
+        <p id="preview-outro">Danach gehören die Adresse und das Konto zu einem gemeinsamen Konto. Wenn Sie diese Anfrage nicht kennen, lehnen Sie sie ab.</p>
         <p id="preview-reason" class="note" hidden></p>
         <p id="preview-error" class="alert" role="alert" hidden></p>
         <div class="actions">
@@ -152,9 +152,9 @@
         <div class="icon icon--ok">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         </div>
-        <h1 data-i18n="already-completed.title">Adresse bereits hinzugefügt</h1>
-        <p class="only-desktop" data-i18n="already-completed.desktop">Diese Wallet-Adresse ist bereits auf Ihrem Konto. Kehren Sie auf Ihrem Smartphone zur RealUnit-App zurück.</p>
-        <p class="only-mobile" data-i18n="already-completed.mobile">Diese Wallet-Adresse ist bereits auf Ihrem Konto.</p>
+        <h1 data-i18n="already-completed.title">Anfrage bereits bestätigt</h1>
+        <p class="only-desktop" data-i18n="already-completed.desktop">Diese Anfrage ist bereits bestätigt, die Konten sind zusammengeführt. Kehren Sie auf Ihrem Smartphone zur RealUnit-App zurück.</p>
+        <p class="only-mobile" data-i18n="already-completed.mobile">Diese Anfrage ist bereits bestätigt, die Konten sind zusammengeführt.</p>
         <div class="only-mobile">
           <a class="btn" href="realunit-wallet://open" data-i18n="already-completed.cta">Zurück zur App</a>
         </div>
@@ -218,8 +218,11 @@
   </main>
 
   <!-- merge-core.js (pure logic + i18n copy) loads first; merge.js is the DOM
-       and network glue. Both deferred so they run in order after parsing. -->
-  <script src="/js/lib/merge-core.js" defer></script>
-  <script src="/account-merge/merge.js" defer></script>
+       and network glue. Both deferred so they run in order after parsing.
+       /js/* is browser-cached for hours (see _headers), so both URLs carry a
+       version: this page always gets a glue and a core of the same release.
+       Raise ?v= on both whenever the glue starts to need a new core function. -->
+  <script src="/js/lib/merge-core.js?v=2" defer></script>
+  <script src="/account-merge/merge.js?v=2" defer></script>
 </body>
 </html>
